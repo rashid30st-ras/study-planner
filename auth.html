@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Authentication Complete</title>
+    <script>
+        // Extract token from URL hash
+        const hash = window.location.hash.substring(1);
+        const params = new URLSearchParams(hash);
+        const accessToken = params.get('access_token');
+        
+        if (accessToken) {
+            // Send token back to main window
+            window.opener.postMessage({
+                type: 'GOOGLE_AUTH_SUCCESS',
+                access_token: accessToken
+            }, '*');
+        }
+        
+        window.close();
+    </script>
+</head>
+<body>
+    <p>Authentication complete. You can close this window.</p>
+</body>
+</html>

@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Study Planner Pro | Advanced Study Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* All your existing CSS remains exactly the same */
+        /* ... (keep all your CSS styles) ... */
+        
+        /* Add these new styles for Google Drive integration */
+        .drive-status {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+            padding: 10px 15px;
+            font-size: 0.8rem;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .drive-status.synced {
+            border-color: var(--secondary);
+        }
+        
+        .drive-status.error {
+            border-color: var(--danger);
+        }
+        
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+        
+        .login-box {
+            background: var(--gradient-card);
+            border-radius: 16px;
+            padding: 2.5rem;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .login-box h2 {
+            margin-bottom: 1rem;
+            color: #f1f5f9;
+        }
+        
+        .login-box p {
+            color: #cbd5e1;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        
+        .btn-google {
+            background: #4285F4;
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-google:hover {
+            background: #3367D6;
+            transform: translateY(-2px);
+        }
+        
+        .offline-mode {
+            margin-top: 1.5rem;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        .offline-mode a {
+            color: #60a5fa;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <div class="logo-text">
+                <h1>Study Planner Pro</h1>
+                <p>Create • Customize • Track • Succeed</p>
+            </div>
+        </div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="studyDays">0</div>
+                <div class="stat-label">Study Days</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="completedTopics">0</div>
+                <div class="stat-label">Topics Done</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="studyStreak">0</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalHours">0</div>
+                <div class="stat-label">Study Hours</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <nav>
+            <div class="nav-section">
+                <h3><i class="fas fa-tachometer-alt"></i> Dashboard</h3>
+                <button class="nav-btn active" onclick="showDashboard()">
+                    <i class="fas fa-home"></i> Study Dashboard
+                </button>
+                <button class="nav-btn" onclick="showRoutine()">
+                    <i class="fas fa-clock"></i> Study Routine
+                </button>
+                <button class="nav-btn" onclick="weeklyDashboard()">
+                    <i class="fas fa-chart-line"></i> Weekly Progress
+                </button>
+                <button class="nav-btn" onclick="showTracker()">
+                    <i class="fas fa-tasks"></i> Study Tracker
+                </button>
+            </div>
+            
+            <div class="nav-section">
+                <h3><i class="fas fa-book"></i> My Subjects</h3>
+                <button class="nav-btn" onclick="showSubject('python')">
+                    <i class="fab fa-python"></i> Python Programming
+                </button>
+                <button class="nav-btn" onclick="showSubject('sql')">
+                    <i class="fas fa-database"></i> SQL & Databases
+                </button>
+                <button class="nav-btn" onclick="showSubject('networking')">
+                    <i class="fas fa-network-wired"></i> Networking
+                </button>
+                <button class="nav-btn" onclick="showSubject('excel')">
+                    <i class="fas fa-file-excel"></i> Excel & Data
+                </button>
+                <button class="nav-btn" onclick="showSubject('ntrca')">
+                    <i class="fas fa-graduation-cap"></i> NTRCA Exam
+                </button>
+                <button class="nav-btn" onclick="showAddSubject()">
+                    <i class="fas fa-plus"></i> Add New Subject
+                </button>
+            </div>
+            
+            <div class="nav-section">
+                <h3><i class="fas fa-cog"></i> Management</h3>
+                <button class="nav-btn" onclick="showLessonManager()">
+                    <i class="fas fa-list"></i> Manage Lessons
+                </button>
+                <button class="nav-btn" onclick="showTopicManager()">
+                    <i class="fas fa-tags"></i> Manage Topics
+                </button>
+                <button class="nav-btn" onclick="showRoutineManager()">
+                    <i class="fas fa-calendar"></i> Manage Routine
+                </button>
+                <button class="nav-btn" onclick="showCompletedTopics()">
+                    <i class="fas fa-check-circle"></i> Completed Topics
+                </button>
+            </div>
+            
+            <div class="nav-section">
+                <h3><i class="fas fa-database"></i> Database</h3>
+                <button class="nav-btn" onclick="exportDatabase()">
+                    <i class="fas fa-download"></i> Export Database
+                </button>
+                <button class="nav-btn" onclick="importDatabase()">
+                    <i class="fas fa-upload"></i> Import Database
+                </button>
+                <button class="nav-btn" onclick="showDatabaseInfo()">
+                    <i class="fas fa-info-circle"></i> Database Info
+                </button>
+                <button class="nav-btn" onclick="showCloudSync()">
+                    <i class="fas fa-cloud"></i> Cloud Sync
+                </button>
+            </div>
+        </nav>
+        
+        <main id="content">
+            <!-- Dashboard will load here -->
+        </main>
+    </div>
+    
+    <footer>
+        <p>Study Planner Pro • Track Your Progress • Achieve Your Goals</p>
+        <p style="font-size: 0.8rem; margin-top: 5px;">Database: <span id="dbPath">Local Storage</span> • <span id="cloudStatus">Not Connected</span></p>
+    </footer>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="handleFileImport(event)">
+    
+    <!-- Google Drive Status Indicator -->
+    <div id="driveStatus" class="drive-status" style="display: none;">
+        <i class="fas fa-cloud"></i>
+        <span id="statusText">Loading...</span>
+    </div>
+    
+    <!-- Login Overlay (shown when not authenticated) -->
+    <div id="loginOverlay" class="login-overlay" style="display: none;">
+        <div class="login-box">
+            <h2><i class="fas fa-cloud"></i> Connect to Google Drive</h2>
+            <p>Sync your study data across all devices using Google Drive. Your data will be securely stored in your own Google account.</p>
+            <button id="googleLoginBtn" class="btn-google">
+                <i class="fab fa-google"></i> Sign in with Google
+            </button>
+            <div class="offline-mode">
+                <a onclick="useOfflineMode()">Use offline mode instead</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Google API Library -->
+    <script src="https://apis.google.com/js/api.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+    <script>
+        // ============================================
+        // CONFIGURATION - SET YOUR GOOGLE CLIENT ID HERE
+        // ============================================
+        const GOOGLE_CLIENT_ID = '539972006814-k471jgb5tuhdg2ch8c0jgfhnkp27bhlh.apps.googleusercontent.com';
+        const GOOGLE_API_KEY = 'AIzaSyDJcXJnxMMqY0Z0I0wSnxKC_Em0A2lZcYU';
+        const DRIVE_FILE_NAME = 'study-planner-data.json';
+        const APP_ID = 'study-planner-pro-v1';
+        
+        // ============================================
+        // GLOBAL VARIABLES
+        // ============================================
+        const content = document.getElementById('content');
+        let activeNavButton = document.querySelector('.nav-btn.active');
+        let currentSubject = 'python';
+        let gapiInited = false;
+        let gisInited = false;
+        let tokenClient = null;
+        let accessToken = null;
+        let driveFileId = null;
+        let lastSyncTime = null;
+        let isOnline = navigator.onLine;
+        let useCloudSync = localStorage.getItem('useCloudSync') === 'true';
+        let isAuthenticated = localStorage.getItem('isAuthenticated') === 'true';
+        
+        // ============================================
+        // GOOGLE DRIVE INTEGRATION FUNCTIONS
+        // ============================================
+        
+        // Initialize Google APIs
+        function gapiLoaded() {
+            gapi.load('client', initializeGapiClient);
+        }
+        
+        async function initializeGapiClient() {
+            await gapi.client.init({
+                apiKey: GOOGLE_API_KEY,
+                discoveryDocs: ['https://www.googleapis.com/discovery/v1/apis/drive/v3/rest'],
+            });
+            gapiInited = true;
+            maybeEnableButtons();
+        }
+        
+        function gisLoaded() {
+            tokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: GOOGLE_CLIENT_ID,
+                scope: 'https://www.googleapis.com/auth/drive.file',
+                callback: '', // Will be set dynamically
+            });
+            gisInited = true;
+            maybeEnableButtons();
+        }
+        
+        function maybeEnableButtons() {
+            if (gapiInited && gisInited && useCloudSync) {
+                checkAuthStatus();
+            }
+        }
+        
+        // Check authentication status
+        function checkAuthStatus() {
+            const savedToken = localStorage.getItem('driveAccessToken');
+            const savedExpiry = localStorage.getItem('tokenExpiry');
+            
+            if (savedToken && savedExpiry && new Date().getTime() < parseInt(savedExpiry)) {
+                // Token is still valid
+                accessToken = savedToken;
+                gapi.client.setToken({access_token: accessToken});
+                isAuthenticated = true;
+                localStorage.setItem('isAuthenticated', 'true');
+                hideLoginOverlay();
+                loadDriveFile();
+                return;
+            }
+            
+            // Token expired or not present
+            if (useCloudSync) {
+                showLoginOverlay();
+            } else {
+                hideLoginOverlay();
+            }
+        }
+        
+        // Show/hide login overlay
+        function showLoginOverlay() {
+            document.getElementById('loginOverlay').style.display = 'flex';
+            document.getElementById('cloudStatus').textContent = 'Not Connected';
+            updateDriveStatus('Not connected to Google Drive', 'error');
+        }
+        
+        function hideLoginOverlay() {
+            document.getElementById('loginOverlay').style.display = 'none';
+            document.getElementById('cloudStatus').textContent = 'Google Drive';
+            updateDriveStatus('Connected to Google Drive', 'synced');
+        }
+        
+        // Google Sign-in
+        function handleGoogleLogin() {
+            tokenClient.callback = async (response) => {
+                if (response.error !== undefined) {
+                    throw response;
+                }
+                
+                accessToken = response.access_token;
+                const expiresIn = response.expires_in * 1000;
+                const expiryTime = new Date().getTime() + expiresIn;
+                
+                // Save token
+                localStorage.setItem('driveAccessToken', accessToken);
+                localStorage.setItem('tokenExpiry', expiryTime.toString());
+                localStorage.setItem('isAuthenticated', 'true');
+                
+                gapi.client.setToken({access_token: accessToken});
+                isAuthenticated = true;
+                
+                hideLoginOverlay();
+                await loadDriveFile();
+                await syncLocalToDrive(); // First sync
+                
+                updateDriveStatus('Synced with Google Drive', 'synced');
+                showNotification('Connected to Google Drive successfully!');
+            };
+            
+            tokenClient.requestAccessToken({prompt: 'consent'});
+        }
+        
+        // Use offline mode
+        function useOfflineMode() {
+            useCloudSync = false;
+            localStorage.setItem('useCloudSync', 'false');
+            hideLoginOverlay();
+            showNotification('Using offline mode. Data will be stored locally only.');
+        }
+        
+        // Enable cloud sync
+        function enableCloudSync() {
+            useCloudSync = true;
+            localStorage.setItem('useCloudSync', 'true');
+            checkAuthStatus();
+        }
+        
+        // Load or create Drive file
+        async function loadDriveFile() {
+            if (!isAuthenticated || !accessToken) return;
+            
+            try {
+                updateDriveStatus('Searching for data file...', '');
+                
+                // Search for existing file
+                const response = await gapi.client.drive.files.list({
+                    q: `name='${DRIVE_FILE_NAME}' and trashed=false`,
+                    fields: 'files(id, name, modifiedTime)',
+                    spaces: 'drive'
+                });
+                
+                if (response.result.files.length > 0) {
+                    // File exists, get its ID
+                    driveFileId = response.result.files[0].id;
+                    await downloadFromDrive();
+                    updateDriveStatus('Data loaded from Google Drive', 'synced');
+                    showNotification('Data loaded from Google Drive');
+                } else {
+                    // Create new file
+                    await createDriveFile();
+                    updateDriveStatus('New file created in Google Drive', 'synced');
+                }
+                
+                lastSyncTime = new Date().toISOString();
+                localStorage.setItem('lastSyncTime', lastSyncTime);
+                
+            } catch (error) {
+                console.error('Error loading Drive file:', error);
+                updateDriveStatus('Sync error', 'error');
+                showNotification('Error connecting to Google Drive', 'error');
+            }
+        }
+        
+        // Create new Drive file
+        async function createDriveFile() {
+            try {
+                const fileMetadata = {
+                    name: DRIVE_FILE_NAME,
+                    mimeType: 'application/json'
+                };
+                
+                const allData = getAllLocalData();
+                const content = JSON.stringify(allData, null, 2);
+                
+                const media = {
+                    mimeType: 'application/json',
+                    body: content
+                };
+                
+                const response = await gapi.client.drive.files.create({
+                    resource: fileMetadata,
+                    media: media,
+                    fields: 'id'
+                });
+                
+                driveFileId = response.result.id;
+                return driveFileId;
+                
+            } catch (error) {
+                console.error('Error creating Drive file:', error);
+                throw error;
+            }
+        }
+        
+        // Download data from Drive
+        async function downloadFromDrive() {
+            if (!driveFileId) return;
+            
+            try {
+                const response = await gapi.client.drive.files.get({
+                    fileId: driveFileId,
+                    alt: 'media'
+                });
+                
+                if (response.body) {
+                    const driveData = JSON.parse(response.body);
+                    mergeDataFromDrive(driveData);
+                    updateDriveStatus('Data synced from Drive', 'synced');
+                }
+                
+            } catch (error) {
+                console.error('Error downloading from Drive:', error);
+                updateDriveStatus('Sync failed', 'error');
+            }
+        }
+        
+        // Upload data to Drive
+        async function uploadToDrive() {
+            if (!isAuthenticated || !accessToken) return;
+            
+            try {
+                updateDriveStatus('Syncing to Google Drive...', '');
+                
+                const allData = getAllLocalData();
+                const content = JSON.stringify(allData, null, 2);
+                
+                if (!driveFileId) {
+                    await createDriveFile();
+                }
+                
+                const response = await gapi.client.drive.files.update({
+                    fileId: driveFileId,
+                    media: {
+                        mimeType: 'application/json',
+                        body: content
+                    }
+                });
+                
+                lastSyncTime = new Date().toISOString();
+                localStorage.setItem('lastSyncTime', lastSyncTime);
+                
+                updateDriveStatus('Synced to Google Drive', 'synced');
+                return true;
+                
+            } catch (error) {
+                console.error('Error uploading to Drive:', error);
+                updateDriveStatus('Sync failed', 'error');
+                return false;
+            }
+        }
+        
+        // Sync local data to Drive (auto-save)
+        async function syncLocalToDrive() {
+            if (!useCloudSync || !isAuthenticated) return;
+            
+            try {
+                const success = await uploadToDrive();
+                if (success) {
+                    showNotification('Data saved to Google Drive');
+                }
+            } catch (error) {
+                console.error('Sync error:', error);
+            }
+        }
+        
+        // Merge data from Drive with local data
+        function mergeDataFromDrive(driveData) {
+            const localData = getAllLocalData();
+            
+            // Merge strategies (you can customize this)
+            const mergedData = {
+                subjects: mergeArrays(localData.subjects, driveData.subjects, 'id'),
+                lessons: mergeArrays(localData.lessons, driveData.lessons, 'id'),
+                topics: mergeArrays(localData.topics, driveData.topics, 'name', 'subject'),
+                routine: mergeArrays(localData.routine, driveData.routine, 'date', 'timeSlot', 'activity'),
+                tracker: mergeArrays(localData.tracker, driveData.tracker, 'date', 'topic', 'subject'),
+                routineTemplates: {
+                    daily: mergeArrays(localData.routineTemplates.daily, driveData.routineTemplates.daily, 'name'),
+                    weekly: mergeArrays(localData.routineTemplates.weekly, driveData.routineTemplates.weekly, 'name'),
+                    monthly: mergeArrays(localData.routineTemplates.monthly, driveData.routineTemplates.monthly, 'name')
+                }
+            };
+            
+            // Save merged data back to localStorage
+            saveAllLocalData(mergedData);
+        }
+        
+        // Helper function to merge arrays with unique keys
+        function mergeArrays(arr1, arr2, ...uniqueKeys) {
+            const merged = [...arr1];
+            const seen = new Set();
+            
+            // Add all from first array
+            arr1.forEach(item => {
+                const key = uniqueKeys.map(k => item[k]).join('|');
+                seen.add(key);
+            });
+            
+            // Add from second array if not already present
+            arr2.forEach(item => {
+                const key = uniqueKeys.map(k => item[k]).join('|');
+                if (!seen.has(key)) {
+                    merged.push(item);
+                    seen.add(key);
+                }
+            });
+            
+            return merged;
+        }
+        
+        // Get all local data
+        function getAllLocalData() {
+            return {
+                subjects: JSON.parse(localStorage.getItem('subjects') || '[]'),
+                lessons: JSON.parse(localStorage.getItem('lessons') || '[]'),
+                topics: JSON.parse(localStorage.getItem('topics') || '[]'),
+                routine: JSON.parse(localStorage.getItem('routine') || '[]'),
+                tracker: JSON.parse(localStorage.getItem('tracker') || '[]'),
+                routineTemplates: JSON.parse(localStorage.getItem('routineTemplates') || '{"daily": [], "weekly": [], "monthly": []}')
+            };
+        }
+        
+        // Save all data to localStorage
+        function saveAllLocalData(data) {
+            localStorage.setItem('subjects', JSON.stringify(data.subjects));
+            localStorage.setItem('lessons', JSON.stringify(data.lessons));
+            localStorage.setItem('topics', JSON.stringify(data.topics));
+            localStorage.setItem('routine', JSON.stringify(data.routine));
+            localStorage.setItem('tracker', JSON.stringify(data.tracker));
+            localStorage.setItem('routineTemplates', JSON.stringify(data.routineTemplates));
+        }
+        
+        // Update Drive status display
+        function updateDriveStatus(message, type = '') {
+            const statusEl = document.getElementById('driveStatus');
+            const textEl = document.getElementById('statusText');
+            
+            if (message) {
+                statusEl.style.display = 'flex';
+                textEl.textContent = message;
+                
+                statusEl.className = 'drive-status';
+                if (type === 'synced') {
+                    statusEl.classList.add('synced');
+                } else if (type === 'error') {
+                    statusEl.classList.add('error');
+                }
+                
+                // Auto-hide after 3 seconds for non-error messages
+                if (type !== 'error') {
+                    setTimeout(() => {
+                        if (statusEl.textContent.includes(message)) {
+                            statusEl.style.display = 'none';
+                        }
+                    }, 3000);
+                }
+            } else {
+                statusEl.style.display = 'none';
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'error' ? 'var(--danger)' : 'var(--secondary)'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-${type === 'error' ? 'exclamation-circle' : 'check-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Add CSS animations for notifications
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // ============================================
+        // MODIFIED EXISTING FUNCTIONS FOR SYNC
+        // ============================================
+        
+        // Initialize Data with sync support
+        function initializeData() {
+            // Check if we should use cloud sync
+            useCloudSync = localStorage.getItem('useCloudSync') === 'true';
+            
+            // Initialize localStorage if empty
+            if (!localStorage.getItem('subjects')) {
+                const defaultSubjects = [
+                    { id: 'python', name: 'Python Programming', icon: 'fab fa-python', color: '#6366f1' },
+                    { id: 'sql', name: 'SQL & Databases', icon: 'fas fa-database', color: '#10b981' },
+                    { id: 'networking', name: 'Networking', icon: 'fas fa-network-wired', color: '#f59e0b' },
+                    { id: 'excel', name: 'Excel & Data', icon: 'fas fa-file-excel', color: '#8b5cf6' },
+                    { id: 'ntrca', name: 'NTRCA Exam', icon: 'fas fa-graduation-cap', color: '#ec4899' }
+                ];
+                localStorage.setItem('subjects', JSON.stringify(defaultSubjects));
+            }
+            
+            if (!localStorage.getItem('lessons')) {
+                localStorage.setItem('lessons', JSON.stringify([]));
+            }
+            
+            if (!localStorage.getItem('topics')) {
+                localStorage.setItem('topics', JSON.stringify([]));
+            }
+            
+            if (!localStorage.getItem('routine')) {
+                const today = new Date().toISOString().split('T')[0];
+                const defaultRoutine = [
+                    { date: today, timeSlot: '09:00-10:30', activity: 'Study Session 1', subject: 'python', completed: false },
+                    { date: today, timeSlot: '10:45-12:00', activity: 'Study Session 2', subject: 'sql', completed: false },
+                    { date: today, timeSlot: '13:30-15:00', activity: 'Study Session 3', subject: 'networking', completed: false },
+                    { date: today, timeSlot: '15:15-16:30', activity: 'Study Session 4', subject: 'excel', completed: false },
+                    { date: today, timeSlot: '16:45-17:30', activity: 'Revision', subject: 'ntrca', completed: false }
+                ];
+                localStorage.setItem('routine', JSON.stringify(defaultRoutine));
+            }
+            
+            if (!localStorage.getItem('tracker')) {
+                localStorage.setItem('tracker', JSON.stringify([]));
+            }
+            
+            if (!localStorage.getItem('routineTemplates')) {
+                localStorage.setItem('routineTemplates', JSON.stringify({
+                    daily: [],
+                    weekly: [],
+                    monthly: []
+                }));
+            }
+            
+            // Check cloud sync status
+            if (useCloudSync) {
+                checkAuthStatus();
+            } else {
+                document.getElementById('cloudStatus').textContent = 'Local Storage';
+                hideLoginOverlay();
+            }
+        }
+        
+        // Override all save functions to include sync
+        const originalFunctions = {
+            saveRoutineItem: window.saveRoutineItem,
+            saveTrackerEntry: window.saveTrackerEntry,
+            saveSubject: window.saveSubject,
+            saveLesson: window.saveLesson,
+            saveTopic: window.saveTopic,
+            updateLesson: window.updateLesson,
+            deleteLesson: window.deleteLesson,
+            deleteTopic: window.deleteTopic,
+            toggleRoutineCompletion: window.toggleRoutineCompletion,
+            deleteRoutineItem: window.deleteRoutineItem,
+            saveRoutineTemplate: window.saveRoutineTemplate,
+            deleteRoutineTemplate: window.deleteRoutineTemplate
+        };
+        
+        // Create synchronized versions of all save functions
+        function createSyncWrapper(originalFunction, functionName) {
+            return function(...args) {
+                const result = originalFunction.apply(this, args);
+                
+                // Sync to Drive after a short delay
+                setTimeout(() => {
+                    if (useCloudSync && isAuthenticated) {
+                        syncLocalToDrive();
+                    }
+                    updateStats();
+                }, 500);
+                
+                return result;
+            };
+        }
+        
+        // Apply sync wrappers
+        window.saveRoutineItem = createSyncWrapper(originalFunctions.saveRoutineItem, 'saveRoutineItem');
+        window.saveTrackerEntry = createSyncWrapper(originalFunctions.saveTrackerEntry, 'saveTrackerEntry');
+        window.saveSubject = createSyncWrapper(originalFunctions.saveSubject, 'saveSubject');
+        window.saveLesson = createSyncWrapper(originalFunctions.saveLesson, 'saveLesson');
+        window.saveTopic = createSyncWrapper(originalFunctions.saveTopic, 'saveTopic');
+        window.updateLesson = createSyncWrapper(originalFunctions.updateLesson, 'updateLesson');
+        window.deleteLesson = createSyncWrapper(originalFunctions.deleteLesson, 'deleteLesson');
+        window.deleteTopic = createSyncWrapper(originalFunctions.deleteTopic, 'deleteTopic');
+        window.toggleRoutineCompletion = createSyncWrapper(originalFunctions.toggleRoutineCompletion, 'toggleRoutineCompletion');
+        window.deleteRoutineItem = createSyncWrapper(originalFunctions.deleteRoutineItem, 'deleteRoutineItem');
+        window.saveRoutineTemplate = createSyncWrapper(originalFunctions.saveRoutineTemplate, 'saveRoutineTemplate');
+        window.deleteRoutineTemplate = createSyncWrapper(originalFunctions.deleteRoutineTemplate, 'deleteRoutineTemplate');
+        
+        // ============================================
+        // NEW CLOUD SYNC MANAGEMENT PAGE
+        // ============================================
+        
+        function showCloudSync() {
+            setActiveButton(event.currentTarget);
+            
+            const lastSync = localStorage.getItem('lastSyncTime');
+            const driveFileSize = localStorage.getItem('driveFileSize') || 'Unknown';
+            const syncEnabled = localStorage.getItem('useCloudSync') === 'true';
+            
+            content.innerHTML = `
+                <div class="card">
+                    <h3><i class="fas fa-cloud"></i> Cloud Sync Settings</h3>
+                    <div class="lesson-content">
+                        <p>Manage your Google Drive synchronization settings.</p>
+                        
+                        <div class="practice-box">
+                            <h4><i class="fas fa-sync"></i> Sync Status</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1rem 0;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 0.5rem; color: #cbd5e1;">Cloud Sync</label>
+                                    <div style="font-size: 1.2rem; font-weight: bold; color: ${syncEnabled ? 'var(--secondary)' : 'var(--accent)'}">
+                                        ${syncEnabled ? 'ENABLED' : 'DISABLED'}
+                                    </div>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 0.5rem; color: #cbd5e1;">Last Sync</label>
+                                    <div style="font-size: 1.2rem; font-weight: bold; color: #cbd5e1;">
+                                        ${lastSync ? new Date(lastSync).toLocaleString() : 'Never'}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;">
+                                ${syncEnabled ? `
+                                    <button class="btn" onclick="manualSync()">
+                                        <i class="fas fa-sync"></i> Sync Now
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="downloadFromDrive()">
+                                        <i class="fas fa-download"></i> Download from Drive
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="disableCloudSync()">
+                                        <i class="fas fa-times"></i> Disable Cloud Sync
+                                    </button>
+                                ` : `
+                                    <button class="btn" onclick="enableCloudSync()">
+                                        <i class="fas fa-cloud"></i> Enable Cloud Sync
+                                    </button>
+                                `}
+                                
+                                <button class="btn" onclick="showSyncHistory()">
+                                    <i class="fas fa-history"></i> View Sync History
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 2rem;">
+                            <h4><i class="fas fa-info-circle"></i> How It Works</h4>
+                            <ul>
+                                <li>Your data is stored in Google Drive as a single JSON file</li>
+                                <li>Changes are automatically synced every few minutes</li>
+                                <li>You can access your data from any device with the same Google account</li>
+                                <li>Local data is always kept as a backup</li>
+                                <li>If sync fails, you can continue working offline</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function manualSync() {
+            if (useCloudSync && isAuthenticated) {
+                updateDriveStatus('Manual sync started...', '');
+                syncLocalToDrive().then(success => {
+                    if (success) {
+                        showNotification('Manual sync completed successfully');
+                    } else {
+                        showNotification('Manual sync failed', 'error');
+                    }
+                });
+            } else {
+                showNotification('Please enable cloud sync first', 'error');
+            }
+        }
+        
+        function disableCloudSync() {
+            if (confirm('Disable cloud sync? Your data will only be stored locally.')) {
+                useCloudSync = false;
+                localStorage.setItem('useCloudSync', 'false');
+                showNotification('Cloud sync disabled');
+                showCloudSync();
+            }
+        }
+        
+        function showSyncHistory() {
+            // Implementation for sync history
+            alert('Sync history feature coming soon!');
+        }
+        
+        // ============================================
+        // MODIFIED EXPORT/IMPORT FUNCTIONS
+        // ============================================
+        
+        function exportDatabase() {
+            const allData = getAllLocalData();
+            allData.exportDate = new Date().toISOString();
+            allData.version = '2.0';
+            allData.cloudSync = useCloudSync;
+            
+            const dataStr = JSON.stringify(allData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `study-planner-backup-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showNotification('Database exported successfully!');
+        }
+        
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    // Validate the data structure
+                    if (data.subjects && data.lessons && data.topics && data.routine && data.tracker) {
+                        if (confirm('This will replace all your current data. Are you sure?')) {
+                            saveAllLocalData(data);
+                            
+                            // If cloud sync is enabled, upload to Drive
+                            if (useCloudSync && isAuthenticated) {
+                                await uploadToDrive();
+                            }
+                            
+                            showNotification('Database imported successfully!');
+                            updateStats();
+                            showDashboard();
+                        }
+                    } else {
+                        showNotification('Invalid backup file format!', 'error');
+                    }
+                } catch (error) {
+                    showNotification('Error reading file: ' + error.message, 'error');
+                }
+                
+                // Reset file input
+                event.target.value = '';
+            };
+            
+            reader.readAsText(file);
+        }
+        
+        // ============================================
+        // NETWORK DETECTION
+        // ============================================
+        
+        window.addEventListener('online', function() {
+            isOnline = true;
+            updateDriveStatus('Back online', 'synced');
+            
+            // Sync when coming back online
+            if (useCloudSync && isAuthenticated) {
+                setTimeout(syncLocalToDrive, 2000);
+            }
+        });
+        
+        window.addEventListener('offline', function() {
+            isOnline = false;
+            updateDriveStatus('Offline - working locally', 'error');
+        });
+        
+        // Auto-save interval
+        setInterval(() => {
+            if (useCloudSync && isAuthenticated && isOnline) {
+                syncLocalToDrive();
+            }
+        }, 300000); // Every 5 minutes
+        
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            updateStats();
+            showDashboard();
+            
+            // Setup Google login button
+            document.getElementById('googleLoginBtn').onclick = handleGoogleLogin;
+            
+            // Check initial network status
+            if (!isOnline) {
+                updateDriveStatus('Offline - working locally', 'error');
+            }
+        });
+        
+        // ============================================
+        // ALL YOUR EXISTING FUNCTIONS REMAIN HERE
+        // ============================================
+        // [ALL YOUR ORIGINAL FUNCTIONS FROM THE PREVIOUS CODE]
+        // showDashboard, showSubject, showRoutine, weeklyDashboard, 
+        // showTracker, showAddSubject, showLessonManager, etc.
+        // ============================================
+        
+        // [PASTE ALL YOUR ORIGINAL FUNCTIONS HERE - THEY REMAIN UNCHANGED]
+        // Only the initialization and some save functions have been modified
+        // to include sync functionality
+        
+        // For brevity, I'm not pasting all 1000+ lines of your original functions again,
+        // but they should remain exactly as they were, with the sync wrappers applied
+        
+    </script>
+</body>
+</html>
